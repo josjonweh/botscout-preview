@@ -250,8 +250,16 @@ dialog>.row:first-child{flex-wrap:nowrap;align-items:flex-start}@media(max-width
 .p11 img{object-position:50% 22%}
 *,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}
 @media(max-width:600px){.cmpBody{min-width:calc(var(--n)*50%)}}
+/* 001.2 */
+.cmpName{position:relative;flex:1;display:block;text-align:left;padding:7px 24px 7px 10px;min-height:44px;border:1px solid var(--edge);border-radius:12px;background:#1b1b1b;font-size:15px;line-height:1.25;overflow-wrap:anywhere;cursor:pointer}
+.cmpName small{display:block;color:#b4b4b4;font-size:12px}.cmpName:after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#b9da9c}
+.cmpSticky .cmpName select{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1}.cmpName:focus-within{outline:2px solid #b9da9c;outline-offset:2px}
+.cmpBar{display:block;height:4px;margin:9px auto 0;width:min(80%,170px);border-radius:4px;background:#ffffff1c;overflow:hidden}.cmpBar i{display:block;height:100%;background:#98c277}
+.cmpSame{color:#b4b4b4}.cmpLabel span{color:#b9da9c}
+.cmpWrap{container-type:inline-size}.cmpSticky{background:#161716}.cmpTop{position:sticky;left:0;width:100cqw;padding:14px 18px;margin:10px 0 0;text-align:left}.cmpTop ul{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}.cmpTop li span{display:block;font-size:13px;color:#b4b4b4}.cmpTop p{margin:0;font-size:13px}.cmpTop strong{color:#b5d89a}
+@media(max-width:600px){.cmpName{font-size:14px;padding:6px 20px 6px 7px}.cmpName:after{right:6px}.cmpIdentity{align-items:flex-start}.cmpSticky{padding-bottom:0}}
 .pill::after{display:none}.product:hover img,.scene:hover img{transform:none}
-</style><body class="care"><div class="publicNote">BotScout · Vorschau 001.1 · Keine finale Version / Preview, not a final release</div><nav class="band" id="head"></nav><section id="hero" class="band"></section><div class="band"><div class="in"><section id="tasks" class="block"></section><section id="catalog" class="block"><div id="filters"></div><div id="bar"></div><p class="muted" id="check"></p><main id="grid"></main></section><footer id="foot"></footer></div></div><div id="tray"></div><dialog id="modal"></dialog><input type="file" id="file" accept=".json" hidden><script>
+</style><body class="care"><div class="publicNote">BotScout · Vorschau 001.2 · Keine finale Version / Preview, not a final release</div><nav class="band" id="head"></nav><section id="hero" class="band"></section><div class="band"><div class="in"><section id="tasks" class="block"></section><section id="catalog" class="block"><div id="filters"></div><div id="bar"></div><p class="muted" id="check"></p><main id="grid"></main></section><footer id="foot"></footer></div></div><div id="tray"></div><dialog id="modal"></dialog><input type="file" id="file" accept=".json" hidden><script>
 const $=id=>document.getElementById(id), E=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let en=navigator.language.slice(0,2)!=='de',t=(a,b)=>en?b:a, L=x=>String(x??'').split('|')[+en]??String(x??'').split('|')[0]
 const cats=['Humanoid','Quadruped','Cobot','Mobile Manipulator'],uses=['Alle|All','Logistik|Logistics','Haushalt|Home','Forschung|Research','Inspektion|Inspection','Produktion|Manufacturing','Service|Service'],countries=['USA','China','Norwegen|Norway','Deutschland|Germany','Kanada|Canada','Schweiz|Switzerland','Dänemark|Denmark'],states=['Vorgestellt|Unveiled','Anfrage|Inquiry','Kaufbar|For sale','Entwicklung|Development','Vorbestellung|Preorder','Pilotphase|Pilot']
@@ -370,20 +378,31 @@ function addBot(){
  sel.push(db.findIndex((_,i)=>!sel.includes(i)));compare()
 }
 function dropBot(slot){if(sel.length>2){sel.splice(slot,1);compare()}}
+const known=k=>sel.filter(id=>db[id][k]!=null&&db[id][k]!==''),differs=k=>new Set(sel.map(id=>cell(db[id],k))).size>1
+function bar(id,k){
+ const v=known(k).map(i=>db[i][k]),m=Math.max(...v)
+ return k in units&&db[id][k]!=null&&v.length>1&&differs(k)&&m>0?'<span class="cmpBar" aria-hidden="true"><i style="width:'+100*db[id][k]/m+'%"></i></span>':''
+}
+function topDiffs(){
+ const facts=[7,8,12,13,14,4,5,9,6,10,3,11,2],num=(x,d=1)=>x.toLocaleString(en?'en-US':'de-DE',{maximumFractionDigits:d})
+ const top=facts.filter(k=>k in units&&known(k).length>1).map(k=>{const v=known(k).map(i=>db[i][k]);return [k,Math.min(...v),Math.max(...v)]}).filter(([,a,b])=>a>0&&b/a>=1.1).sort((a,b)=>b[2]/b[1]-a[2]/a[1]).slice(0,3)
+ const gaps=facts.filter(k=>known(k).length<sel.length).length,diff=facts.filter(k=>known(k).length===sel.length&&differs(k)).length
+ return '<div class="glass cmpTop"><strong>'+t('Größte Unterschiede','Biggest differences')+'</strong>'+(top.length?'<ul>'+top.map(([k,a,b])=>'<li><span>'+L(labels[k])+(k===7&&new Set(known(k).map(i=>scope(db[i]))).size>1?t(' · Lastart prüfen',' · check load type'):'')+'</span>'+num(a,2)+' – '+num(b,2)+' '+units[k]+' · '+t('Faktor ','factor ')+num(b/a)+'</li>').join('')+'</ul>':'<p>'+t('Zu wenige gemeinsame Zahlenwerte.','Too few shared figures.')+'</p>')+'<p class="muted">'+diff+t(' von ',' of ')+facts.length+t(' Merkmalen verschieden, bei ',' features differ, ')+gaps+t(' fehlen Angaben. Balken zeigen den Anteil am höchsten Wert der Auswahl, keine Bewertung.',' have missing values. Bars show the share of the highest selected value, not a rating.')+'</p></div>'
+}
 function compare(){
  if(sel.length<2)return launchCompare()
  const prior=document.querySelector?.('.cmpWrap')
  const previous=prior ? {x:prior.scrollLeft,y:prior.scrollTop} : null
  const groups=[['Auf einen Blick|At a glance',[7,8,12,13,14]],['Körper und Bewegung|Body and mobility',[4,5,9,6,10,3]],['Plattform und Herkunft|Platform and origin',[11,1,2]],['Hinweise und Quellen|Notes and sources',[16,15,17]]]
  const row=(markup,cls='')=>'<div class="cmpRow '+cls+'">'+markup+'</div>'
- const columns=sel.map((id,j)=>'<div class="cmpIdentity">'+pic(photoId(id),db[id][0],'cmpTiny')+'<select aria-label="'+t('Modell ','Model ')+(j+1)+'" onchange="switchBot('+j+',+this.value)">'+db.map((r,i)=>'<option value="'+i+'" '+(i===id?'selected':sel.includes(i)?'disabled':'')+'>'+E(r[0])+' · '+E(r[1])+'</option>').join('')+'</select></div>').join('')
+ const columns=sel.map((id,j)=>'<div class="cmpIdentity">'+pic(photoId(id),'','cmpTiny')+'<label class="cmpName">'+E(db[id][0])+'<small>'+E(db[id][1])+'</small><select aria-label="'+t('Modell ','Model ')+(j+1)+'" onchange="switchBot('+j+',+this.value)">'+db.map((r,i)=>'<option value="'+i+'" '+(i===id?'selected':sel.includes(i)?'disabled':'')+'>'+E(r[0])+' · '+E(r[1])+'</option>').join('')+'</select></label></div>').join('')
  const photos=sel.map((id,j)=>'<div>'+pic(photoId(id),db[id][0],'compareImg')+'<div class="muted">'+E(db[id][1])+'</div><h3>'+E(db[id][0])+'</h3><div class="muted">'+caption(photoId(id))+'</div>'+(sel.length>2?btn(t('Entfernen','Remove'),'dropBot('+j+')'):'')+'</div>').join('')
  let content=''
  for(const [name,keys] of groups){
- const lines=keys.filter(k=>!diffOnly||sel.some(id=>db[id][k]==null||db[id][k]==='')||new Set(sel.map(id=>cell(db[id],k))).size>1).map(k=>'<div class="cmpLabel">'+L(labels[k])+'</div>'+row(sel.map(id=>'<div class="'+(db[id][k]==null?'muted':k in units?'cmpNum':'')+'">'+cell(db[id],k)+'</div>').join(''))).join('')
+ const lines=keys.filter(k=>!diffOnly||differs(k)).map(k=>'<div class="cmpLabel">'+L(labels[k])+(differs(k)||known(k).length<sel.length?'':' <span>· '+t('gleich','same')+'</span>')+'</div>'+row(sel.map(id=>'<div class="'+(db[id][k]==null?'muted':k in units?'cmpNum':'')+'">'+cell(db[id],k)+bar(id,k)+'</div>').join(''),differs(k)?'':'cmpSame')).join('')
  if(lines)content+='<h3 class="cmpGroup">'+L(name)+'</h3>'+lines
  }
- pop(t('Roboter vergleichen','Compare robots'),'<div class="row cmpTools">'+btn(t('Nur Unterschiede','Differences only'),'diffOnly=!diffOnly;compare()',diffOnly)+(sel.length<Math.min(4,db.length)?btn(t('+ Modell','+ Model'),'addBot()'):'')+btn('Radar','radar()')+btn(t('Teilen','Share'),'share()')+'</div>'+(sel.length<3?'':'<p class="cmpHint muted">'+t('Seitlich wischen für weitere Modelle. Modellnamen bleiben beim Scrollen sichtbar.','Swipe sideways for more models. Model names stay visible as you scroll.')+'</p>')+'<div tabindex="0" role="region" aria-label="'+t('Vergleichstabelle','Comparison table')+'" class="cmpWrap"><div class="cmpBody" style="--n:'+sel.length+'">'+row(columns,'cmpSticky')+row(photos,'cmpPhotos')+(content||t('Keine Unterschiede','No differences'))+'</div></div><div class="muted">'+t('Lastarten und Varianten im Datenblatt prüfen.','Check load types and variants in the data sheet.')+'</div>')
+ pop(t('Roboter vergleichen','Compare robots'),'<div class="row cmpTools">'+btn(t('Nur Unterschiede','Differences only'),'diffOnly=!diffOnly;compare()',diffOnly)+(sel.length<Math.min(4,db.length)?btn(t('+ Modell','+ Model'),'addBot()'):'')+btn('Radar','radar()')+btn(t('Teilen','Share'),'share()')+'</div>'+(sel.length<3?'':'<p class="cmpHint muted">'+t('Seitlich wischen für weitere Modelle. Modellnamen bleiben beim Scrollen sichtbar.','Swipe sideways for more models. Model names stay visible as you scroll.')+'</p>')+'<div tabindex="0" role="region" aria-label="'+t('Vergleichstabelle','Comparison table')+'" class="cmpWrap"><div class="cmpBody" style="--n:'+sel.length+'">'+row(columns,'cmpSticky')+row(photos,'cmpPhotos')+topDiffs()+(content||t('Keine Unterschiede','No differences'))+'</div></div><div class="muted">'+t('Lastarten und Varianten im Datenblatt prüfen.','Check load types and variants in the data sheet.')+'</div>')
  const pane=document.querySelector?.('.cmpWrap')
  if(pane&&previous){pane.scrollLeft=previous.x;pane.scrollTop=previous.y}
  list()
