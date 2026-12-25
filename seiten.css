@@ -15,3 +15,5 @@ h1{font-weight:200;font-size:clamp(36px,5.5vw,62px);line-height:1.05;letter-spac
 .story{max-width:70ch}.story .lede{font-size:21px;color:#dcdcdc}.story figure{margin:22px 0 28px}.story figure img{width:100%;border-radius:18px}.story .src{font-size:14px;color:var(--dim);margin-top:44px;border-top:1px solid var(--line);padding-top:6px}.story h2{font-size:25px;margin:36px 0 12px}.story .src h2{margin-top:18px;font-size:19px}
 footer{border-top:1px solid var(--line);margin-top:70px;padding:26px 0 50px;color:var(--dim);font-size:14px}footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 30px}footer p{margin:0}
 @media(max-width:760px){body{font-size:16px}.top{grid-template-columns:1fr;gap:24px}.top figure{order:-1}.links{columns:1}th,td{padding:11px 13px}tbody th{width:34%}.lead{font-size:18px}section{margin:42px 0}.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:12px}.card img{height:140px}.card span{padding:12px 13px 14px}.card b{font-size:18px}header nav{gap:0 16px}}
+
+.sub{display:block;font-size:13px;color:var(--dim);margin-top:3px;font-weight:300}.links small{color:var(--dim)}
