@@ -18,3 +18,4 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:26px 0 50px;colo
 
 .sub{display:block;font-size:13px;color:var(--dim);margin-top:3px;font-weight:300}.links small{color:var(--dim)}
 .offers{list-style:none;padding:0}.offers li{padding:12px 0;border-bottom:1px solid var(--line)}.offers b{font-size:20px;margin-right:6px}.offers small{display:block;color:var(--dim)}.off+.off{margin-top:10px}
+body{min-height:100vh}
